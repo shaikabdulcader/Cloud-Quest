@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Quest — Cloud Services Challenge</title>
+<style>
+  :root{
+    --void:#0a1020;
+    --panel:#111a2e;
+    --panel-2:#182642;
+    --line:#26375c;
+    --aws:#ff9900;
+    --azure:#3ba0ff;
+    --sky:#5ad1e6;
+    --violet:#b98bff;
+    --green:#3fdc8a;
+    --red:#ff5f6d;
+    --amber:#ffcf4a;
+    --ink:#eaf2ff;
+    --dim:#8ca0c4;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code','Roboto Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--void);color:var(--ink);font-family:var(--sans);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,153,0,.08), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(59,160,255,.08), transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(90,209,230,.04), transparent 55%);
+  }
+  .app{width:100%;max-width:680px}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55);
+  }
+  .titlebar{
+    display:flex;align-items:center;gap:8px;padding:12px 16px;
+    border-bottom:1px solid var(--line);background:var(--panel-2);
+  }
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot.a{background:var(--aws)}.dot.z{background:var(--azure)}.dot.s{background:var(--sky)}
+  .titlebar .path{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px}
+
+  .pad{padding:36px 30px 34px}
+  .logo{font-family:var(--mono);font-size:12px;color:var(--sky);letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;text-align:center}
+  .graph{display:flex;justify-content:center;align-items:center;gap:0;margin:0 auto 22px;height:22px}
+  .node{width:14px;height:14px;border-radius:50%;position:relative}
+  .node::after{content:'';position:absolute;top:50%;left:100%;width:28px;height:2px;transform:translateY(-50%);opacity:.6}
+  .node:last-child::after{display:none}
+  .n1{background:var(--aws)}.n1::after{background:var(--aws)}
+  .n2{background:var(--sky)}.n2::after{background:var(--sky)}
+  .n3{background:var(--azure)}.n3::after{background:var(--azure)}
+  .n4{background:var(--violet)}.n4::after{background:var(--violet)}
+  .n5{background:var(--green)}
+  h1{font-family:var(--mono);font-size:38px;font-weight:700;letter-spacing:-1px;text-align:center;margin-bottom:10px;line-height:1}
+  h1 .accent{background:linear-gradient(90deg,var(--aws),var(--azure));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--dim);font-size:14px;max-width:450px;margin:0 auto 22px;line-height:1.55;text-align:center}
+  .tagline code{font-family:var(--mono);color:var(--sky);background:var(--void);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  .rules{
+    background:var(--void);border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;margin:0 auto 20px;max-width:470px;
+    font-family:var(--mono);font-size:12.5px;color:var(--dim);line-height:1.9;text-align:left
+  }
+  .rules .plus{color:var(--green)}.rules .minus{color:var(--red)}.rules .star{color:var(--amber)}
+  .rules b{color:var(--ink);font-weight:600}
+
+  .section-label{
+    font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--dim);text-align:center;margin:0 0 18px
+  }
+  .total-banner{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:14px;color:var(--amber);
+    background:rgba(255,207,74,.08);border:1px solid var(--line);
+    border-radius:10px;padding:12px;margin-bottom:22px;text-align:center
+  }
+  .total-banner b{font-size:18px}
+
+  .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lvl{
+    text-align:left;background:var(--void);border:1px solid var(--line);
+    border-radius:12px;padding:15px 16px;cursor:pointer;color:var(--ink);
+    font-family:var(--sans);transition:border-color .15s,transform .1s,background .15s;
+    position:relative;display:flex;flex-direction:column;gap:6px
+  }
+  .lvl:hover{border-color:var(--sky);background:var(--panel-2)}
+  .lvl:active{transform:scale(.99)}
+  .lvl:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .lvl .lv-top{display:flex;align-items:center;justify-content:space-between}
+  .lvl .lv-num{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .lvl .lv-check{font-size:14px}
+  .lvl .lv-name{font-weight:600;font-size:14.5px;line-height:1.25}
+  .lvl .lv-meta{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .lvl.done{border-color:var(--green)}
+  .lvl.done .lv-num{color:var(--green)}
+  .lvl .lv-best{font-family:var(--mono);font-size:11px;color:var(--amber)}
+
+  .btn{
+    font-family:var(--mono);font-size:15px;font-weight:600;
+    background:linear-gradient(90deg,var(--aws),#ffb43d);color:#1a0f00;border:none;
+    padding:14px 34px;border-radius:10px;cursor:pointer;
+    transition:transform .12s,box-shadow .12s;box-shadow:0 6px 20px rgba(255,153,0,.32)
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,153,0,.42)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--azure);outline-offset:3px}
+  .btn.ghost{background:transparent;color:var(--azure);box-shadow:none;border:1px solid var(--line)}
+  .btn.ghost:hover{background:var(--panel-2);box-shadow:none}
+  .row-actions{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+
+  .hud{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:13px 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px
+  }
+  .hud .stat{display:flex;align-items:center;gap:6px;color:var(--dim)}
+  .hud .stat b{color:var(--ink)}
+  .xp{color:var(--amber)}.streak{color:var(--aws)}.qcount{color:var(--azure)}.lvltag{color:var(--sky)}
+  .progress{height:4px;background:var(--void)}
+  .progress .fill{height:100%;background:linear-gradient(90deg,var(--aws),var(--azure));width:0;transition:width .4s ease}
+
+  .qbody{padding:26px 24px 28px}
+  .cat{font-family:var(--mono);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--sky);margin-bottom:14px;display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px}
+  .qtext{font-size:19px;font-weight:600;line-height:1.42;margin-bottom:22px}
+  .qtext code{font-family:var(--mono);background:var(--void);border:1px solid var(--line);padding:2px 7px;border-radius:6px;font-size:15px;color:var(--sky)}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;align-items:center;gap:13px;text-align:left;width:100%;
+    background:var(--void);border:1px solid var(--line);color:var(--ink);
+    font-family:var(--sans);font-size:14.5px;padding:15px 16px;border-radius:11px;
+    cursor:pointer;transition:border-color .15s,background .15s,transform .1s
+  }
+  .opt:hover:not(:disabled){border-color:var(--sky);background:var(--panel-2)}
+  .opt:active:not(:disabled){transform:scale(.99)}
+  .opt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .opt .key{font-family:var(--mono);font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:6px;width:25px;height:25px;display:grid;place-items:center;flex-shrink:0}
+  .opt.correct{border-color:var(--green);background:rgba(63,220,138,.12)}
+  .opt.correct .key{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:rgba(255,95,109,.12)}
+  .opt.wrong .key{border-color:var(--red);color:var(--red)}
+  .opt:disabled{cursor:default}
+
+  .feedback{margin-top:18px;padding:15px 17px;border-radius:11px;font-size:13.5px;line-height:1.55;display:none;border:1px solid var(--line);background:var(--void)}
+  .feedback.show{display:block;animation:pop .3s ease}
+  .feedback .verdict{font-family:var(--mono);font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .feedback.good .verdict{color:var(--green)}
+  .feedback.bad .verdict{color:var(--red)}
+  .feedback .pts{float:right}
+  .feedback .expl{color:var(--dim)}
+  .next-wrap{margin-top:18px;text-align:right;display:none}
+  .next-wrap.show{display:block}
+
+  .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-20px);font-family:var(--mono);font-weight:700;font-size:17px;padding:10px 20px;border-radius:30px;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.3,1),opacity .35s;z-index:50}
+  .toast.good{background:rgba(63,220,138,.15);color:var(--green);border:1px solid var(--green)}
+  .toast.bad{background:rgba(255,95,109,.15);color:var(--red);border:1px solid var(--red)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .lvlresult{padding:38px 30px;text-align:center}
+  .medal{font-size:58px;margin-bottom:6px;line-height:1}
+  .rank{font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .rank-title{font-family:var(--mono);font-size:28px;font-weight:700;margin-bottom:6px}
+  .lvl-earned{font-size:44px;font-weight:800;font-family:var(--mono);margin:14px 0 2px;color:var(--amber)}
+  .lvl-earned .unit{font-size:17px;color:var(--dim)}
+  .summary{display:flex;justify-content:center;gap:26px;margin:20px 0 8px;font-family:var(--mono);font-size:12px}
+  .summary .s{color:var(--dim)}
+  .summary .s b{display:block;font-size:22px;color:var(--ink);margin-bottom:2px}
+  .running{font-family:var(--mono);font-size:13px;color:var(--amber);margin:16px 0 4px}
+  .running b{font-size:16px}
+
+  .final .big-medal{font-size:72px;line-height:1;margin-bottom:6px}
+  .final .grand{font-size:60px;font-weight:800;font-family:var(--mono);color:var(--amber);margin:10px 0 2px}
+  .final .grand .unit{font-size:20px;color:var(--dim)}
+  .breakdown{margin:22px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left}
+  .brow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;font-family:var(--mono);font-size:12.5px;border-bottom:1px solid var(--line)}
+  .brow:last-child{border-bottom:none}
+  .brow .bname{color:var(--ink)}
+  .brow .bnum{color:var(--dim);flex-shrink:0}
+  .brow .bscore{color:var(--amber);flex-shrink:0;min-width:78px;text-align:right}
+  .brow.pending .bscore{color:var(--dim)}
+
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:520px){
+    h1{font-size:30px}.qtext{font-size:17px}.pad{padding:28px 20px}
+    .levels{grid-template-columns:1fr}.summary{gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <div class="titlebar">
+      <span class="dot a"></span><span class="dot z"></span><span class="dot s"></span>
+      <span class="path" id="pathLabel">~/cloud-quest — region: us-east-1 ●</span>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <section class="pad" id="screen-select">
+      <div class="logo">$ deploy --to cloud</div>
+      <div class="graph"><div class="node n1"></div><div class="node n2"></div><div class="node n3"></div><div class="node n4"></div><div class="node n5"></div></div>
+      <h1>Cloud <span class="accent">Quest</span></h1>
+      <div class="rules">
+        <div><span class="plus">+100 XP</span> correct &nbsp;·&nbsp; <span class="star">+ streak bonus</span> each answer in a row</div>
+        <div><span class="minus">−40 XP</span> wrong &nbsp;·&nbsp; streak resets to zero</div>
+      </div>
+      <div class="total-banner">⭐ Grand total: <b id="grandTotal">0</b> XP &nbsp;·&nbsp; <span id="clearedCount">0</span>/10 levels cleared</div>
+      <div class="section-label">Choose a level</div>
+      <div class="levels" id="levelGrid"></div>
+      <div class="row-actions">
+        <button class="btn ghost" id="viewFinalBtn">View final scorecard →</button>
+        <button class="btn ghost" id="resetAllBtn">Reset all progress ↺</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="screen-quiz" style="display:none">
+      <div class="hud">
+        <span class="stat lvltag">◆ <b id="lvlName">Level</b></span>
+        <span class="stat qcount">Q <b id="qNow">1</b>/<b id="qTotal">10</b></span>
+        <span class="stat streak">🔥 <b id="streakVal">0</b></span>
+        <span class="stat xp">⭐ <b id="xpVal">0</b></span>
+      </div>
+      <div class="progress"><div class="fill" id="progFill"></div></div>
+      <div class="qbody">
+        <span class="cat" id="qCat">Category</span>
+        <div class="qtext" id="qText">Question</div>
+        <div class="opts" id="qOpts"></div>
+        <div class="feedback" id="fb">
+          <div class="verdict"><span id="fbVerdict"></span><span class="pts" id="fbPts"></span></div>
+          <div class="expl" id="fbExpl"></div>
+        </div>
+        <div class="next-wrap" id="nextWrap"><button class="btn" id="nextBtn">Next →</button></div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE -->
+    <section class="lvlresult" id="screen-lvlresult" style="display:none">
+      <div class="medal" id="medal">🏆</div>
+      <div class="rank">level cleared</div>
+      <div class="rank-title" id="rankTitle">Nicely done</div>
+      <div class="lvl-earned"><span id="lvlEarned">0</span> <span class="unit">XP this level</span></div>
+      <div class="summary">
+        <div class="s"><b id="sCorrect">0</b>correct</div>
+        <div class="s"><b id="sWrong">0</b>missed</div>
+        <div class="s"><b id="sBest">0</b>best streak</div>
+      </div>
+      <div class="running">Grand total now: <b id="runningTotal">0</b> XP</div>
+      <div class="row-actions">
+        <button class="btn" id="continueBtn">Choose next level →</button>
+        <button class="btn ghost" id="retryBtn">Retry this level ↺</button>
+      </div>
+    </section>
+
+    <!-- FINAL SCORECARD -->
+    <section class="lvlresult final" id="screen-final" style="display:none">
+      <div class="big-medal" id="finalMedal">👑</div>
+      <div class="rank">final scorecard</div>
+      <div class="rank-title" id="finalTitle">Cloud Architect</div>
+      <div class="grand"><span id="grandFinal">0</span> <span class="unit">XP total</span></div>
+      <div class="section-label" style="margin:22px 0 0">Per-level breakdown</div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="running" id="finalMeta">0/10 levels cleared</div>
+      <div class="row-actions">
+        <button class="btn" id="backSelectBtn">← Back to levels</button>
+        <button class="btn ghost" id="resetAllBtn2">Play again ↺</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS = [
+  {name:"Cloud Introduction",icon:"☁️",qs:[
+    {q:"What is cloud computing, in essence?",opts:["Storing files only on a USB drive","On-demand delivery of computing resources over the internet","A type of weather forecasting software","A programming language"],a:1,expl:"Cloud computing delivers servers, storage, databases, and more on demand over the internet, typically pay-as-you-go."},
+    {q:"Which is a core benefit of the cloud?",opts:["You must buy all hardware upfront","Elastic scaling — pay only for what you use","No internet ever required","Slower deployment than on-premises"],a:1,expl:"The cloud lets you scale resources up or down and pay only for what you consume, avoiding big upfront hardware costs."},
+    {q:"The pricing model most associated with cloud is…",opts:["One-time lifetime license","Pay-as-you-go / pay-per-use","Free forever with no limits","Fixed annual only, no usage tracking"],a:1,expl:"Pay-as-you-go billing charges you based on actual usage of compute, storage, and services."},
+    {q:"'Elasticity' in cloud computing means…",opts:["Resources automatically expand and shrink with demand","The cloud can bend physically","Only storage can grow","Servers never change size"],a:0,expl:"Elasticity is the ability to automatically add or remove resources to match current workload demand."},
+    {q:"Which is NOT typically a cloud advantage?",opts:["Global reach via data centers worldwide","High upfront capital expense on hardware","Managed maintenance by the provider","Rapid provisioning of resources"],a:1,expl:"The cloud shifts spending from capital expense (buying hardware) to operational expense (paying for use)."},
+    {q:"Moving from CapEx to OpEx with the cloud means…",opts:["Paying huge fees to own servers","Turning big upfront purchases into ongoing usage-based costs","Never paying anything","Buying more hardware"],a:1,expl:"The cloud converts capital expenditure (buying equipment) into operational expenditure (paying as you use)."},
+    {q:"Which everyday service is an example of cloud computing?",opts:["A local calculator app","Streaming video from Netflix or storing photos in Google Drive","A printed book","A wired landline phone"],a:1,expl:"Services like Netflix and Google Drive run on cloud infrastructure, delivering content and storage over the internet."},
+    {q:"'On-demand self-service' in the cloud means a user can…",opts:["Only get resources by calling support","Provision computing resources automatically without human interaction","Never change resources","Only use resources on weekends"],a:1,expl:"On-demand self-service lets users spin up resources themselves, instantly, without contacting the provider."},
+    {q:"Which is a common concern when adopting the cloud?",opts:["Data security and privacy","Having too much unused hardware at home","Running out of physical CDs","Needing more fax machines"],a:0,expl:"Security, privacy, and compliance are top considerations when trusting a provider with your data."},
+    {q:"'Measured service' (metering) in the cloud means…",opts:["Usage is monitored and billed transparently","Nothing is ever tracked","You pay a flat fee regardless of use","The service has no limits"],a:0,expl:"Cloud usage is measured and reported, so you pay in proportion to what you actually consume."}
+  ]},
+  {name:"Cloud Computing Architecture",icon:"🏛️",qs:[
+    {q:"Cloud architecture is broadly divided into which two parts?",opts:["Hardware and software only","Front end (client) and back end (cloud)","Input and output","Public and secret"],a:1,expl:"Cloud architecture has a front end (client side) and a back end (servers, storage, and services)."},
+    {q:"In cloud architecture, the front end refers to…",opts:["The provider's data centers","The client-side interface/apps users interact with","The billing system","The network cables"],a:1,expl:"The front end is what the user sees and uses — browsers, apps, and client devices."},
+    {q:"The back end of cloud architecture includes…",opts:["Only the user's keyboard","Servers, storage, databases, and management services","The user's monitor","The Wi-Fi router at home"],a:1,expl:"The back end holds the actual computing resources: servers, storage, VMs, and management/security services."},
+    {q:"What connects the front end and back end of a cloud system?",opts:["A network, usually the internet","A USB cable","Bluetooth only","Nothing — they are separate"],a:0,expl:"A network (typically the internet) links clients to the provider's back-end resources."},
+    {q:"Virtualization is important to cloud architecture because it…",opts:["Slows down servers","Lets one physical machine run many virtual machines","Removes the need for any hardware","Prevents scaling"],a:1,expl:"Virtualization abstracts physical hardware so one server can host multiple isolated VMs, improving utilization."},
+    {q:"A hypervisor is software that…",opts:["Edits photos","Creates and manages virtual machines on physical hardware","Sends emails","Browses the web"],a:1,expl:"A hypervisor sits between hardware and VMs, allocating resources and keeping VMs isolated."},
+    {q:"'Middleware' in cloud architecture helps to…",opts:["Cool the servers","Connect and enable communication between applications and services","Paint the data center","Replace the internet"],a:1,expl:"Middleware is software that lets different applications and components communicate and work together."},
+    {q:"Storage in the cloud back end is typically…",opts:["A single fixed hard drive","Distributed and redundant across multiple machines","Only on the user's phone","Never backed up"],a:1,expl:"Cloud storage spreads data across many machines with redundancy for durability and availability."},
+    {q:"Why is a management/orchestration layer part of cloud architecture?",opts:["To handle billing, monitoring, provisioning, and coordination of resources","To play music","To design logos","To replace developers"],a:0,expl:"The management layer automates provisioning, monitoring, scaling, and coordination of cloud resources."},
+    {q:"'Multi-tenancy' means…",opts:["Only one customer per server","Multiple customers securely share the same physical resources","Every user needs their own building","No sharing is allowed"],a:1,expl:"Multi-tenancy lets many customers share infrastructure while staying logically isolated — key to cloud efficiency."}
+  ]},
+  {name:"Types of Cloud — Deployment",icon:"🌐",qs:[
+    {q:"A public cloud is…",opts:["Owned and used by a single company privately","Owned by a provider and shared by many customers over the internet","Only for government use","A cloud with no security"],a:1,expl:"In a public cloud, a provider like AWS or Azure owns the infrastructure and offers it to many customers."},
+    {q:"A private cloud is best described as…",opts:["Infrastructure dedicated to a single organization","Free storage for everyone","A cloud shared by competitors","A social media platform"],a:0,expl:"A private cloud is dedicated to one organization, offering more control, often for sensitive workloads."},
+    {q:"A hybrid cloud combines…",opts:["Two public clouds only","Public and private cloud, allowing data/apps to move between them","Two private clouds only","No clouds at all"],a:1,expl:"A hybrid cloud blends public and private environments so workloads can move between them as needed."},
+    {q:"A key advantage of the public cloud is…",opts:["Highest possible upfront cost","No maintenance needed by you and easy scalability","Complete physical isolation always","No internet needed"],a:1,expl:"Public clouds offer low upfront cost, provider-managed maintenance, and easy on-demand scaling."},
+    {q:"Which cloud type gives an organization the MOST control over its infrastructure?",opts:["Public cloud","Private cloud","Any shared cloud","None"],a:1,expl:"A private cloud, dedicated to one organization, provides the greatest control over security and configuration."},
+    {q:"A 'community cloud' is shared by…",opts:["The entire public","Several organizations with common concerns (e.g. same industry or compliance needs)","Only one person","No one"],a:1,expl:"A community cloud is shared by organizations with shared requirements, such as a common regulatory framework."},
+    {q:"Which is a common reason to keep a private cloud?",opts:["To meet strict security or regulatory requirements","To make data public","To avoid all control","To reduce security"],a:0,expl:"Organizations with strict compliance or security needs often prefer the control of a private cloud."},
+    {q:"A hybrid cloud strategy often uses 'cloud bursting' to…",opts:["Delete data","Overflow extra workload to the public cloud during demand spikes","Turn off the internet","Slow down apps"],a:1,expl:"Cloud bursting shifts overflow demand from a private environment to the public cloud when capacity is needed."},
+    {q:"A drawback of the public cloud for some organizations is…",opts:["Too much control","Less control over the underlying infrastructure and shared tenancy","Zero scalability","No global reach"],a:1,expl:"You trade some control and physical isolation for the convenience and scale of shared public infrastructure."},
+    {q:"'Multi-cloud' refers to…",opts:["Using multiple public cloud providers together","Using one provider only","Avoiding the cloud","A single data center"],a:0,expl:"Multi-cloud means using services from more than one provider (e.g. AWS + Azure) to avoid lock-in or optimize features."}
+  ]},
+  {name:"Cloud Service Models — IaaS/PaaS/SaaS",icon:"🧱",qs:[
+    {q:"What does IaaS stand for?",opts:["Internet as a Service","Infrastructure as a Service","Integration as a Service","Instances as a Service"],a:1,expl:"IaaS = Infrastructure as a Service: provider gives you VMs, storage, and networking to manage."},
+    {q:"In SaaS, what does the customer manage?",opts:["The servers and OS","Almost nothing — they just use the application","The data center cooling","The physical hardware"],a:1,expl:"SaaS delivers ready-to-use applications; the provider manages everything underneath."},
+    {q:"PaaS is designed mainly for…",opts:["End users browsing the web","Developers to build and deploy apps without managing servers","Storing backups only","Physical hardware repair"],a:1,expl:"PaaS gives developers a managed platform (runtime, tools) so they focus on code, not infrastructure."},
+    {q:"Which service model gives you the MOST control over the operating system?",opts:["SaaS","PaaS","IaaS","No model does"],a:2,expl:"IaaS gives you raw virtual machines, so you control the OS, runtime, and applications yourself."},
+    {q:"An email application like Gmail or Office 365 is an example of…",opts:["IaaS","PaaS","SaaS","On-premises only"],a:2,expl:"Ready-to-use hosted applications accessed via a browser are classic SaaS."},
+    {q:"What does PaaS stand for?",opts:["Public as a Service","Platform as a Service","Program as a Service","Protocol as a Service"],a:1,expl:"PaaS = Platform as a Service: a managed environment for building, testing, and deploying applications."},
+    {q:"In the IaaS model, who manages the physical servers?",opts:["The customer","The cloud provider","No one","The end users"],a:1,expl:"In IaaS the provider manages physical hardware; the customer manages the OS and everything above it."},
+    {q:"As you move SaaS → PaaS → IaaS, the customer's management responsibility…",opts:["Decreases","Increases","Stays the same","Disappears"],a:1,expl:"SaaS = least responsibility for the customer; IaaS = most. You manage more of the stack as you move toward IaaS."},
+    {q:"Which model is best for a team that just wants to run code without managing OS patches or servers?",opts:["IaaS","PaaS","Buying physical servers","On-premises data center"],a:1,expl:"PaaS handles the OS, runtime, and scaling, letting developers focus purely on their application code."},
+    {q:"A company using virtual machines from a provider but installing its own software is using…",opts:["SaaS","PaaS","IaaS","No cloud at all"],a:2,expl:"Renting VMs and installing your own OS/software on them is the defining pattern of IaaS."}
+  ]},
+  {name:"Cloud Service Providers",icon:"🏢",qs:[
+    {q:"Which of these is a major public cloud provider?",opts:["Amazon Web Services (AWS)","Microsoft Word","Adobe Photoshop","Windows Notepad"],a:0,expl:"AWS is the largest public cloud provider; Microsoft Azure and Google Cloud are its main rivals."},
+    {q:"Microsoft's cloud platform is called…",opts:["Google Cloud","Azure","Oracle Fusion","iCloud"],a:1,expl:"Microsoft Azure is Microsoft's public cloud platform, a leading competitor to AWS."},
+    {q:"Google's cloud platform is known as…",opts:["Google Cloud Platform (GCP)","Google Docs","Gmail","Google Search"],a:0,expl:"Google Cloud Platform (GCP) is Google's public cloud offering."},
+    {q:"A 'region' from a cloud provider refers to…",opts:["A billing tier","A geographic location housing data centers","A type of virtual machine","A support plan"],a:1,expl:"A region is a physical geographic area where a provider runs clusters of data centers."},
+    {q:"Why might a company choose a provider's nearby region?",opts:["To increase latency","To reduce latency and meet data-residency needs","To avoid using the cloud","To disable scaling"],a:1,expl:"A nearby region lowers latency for users and can satisfy legal data-residency requirements."},
+    {q:"Which company is generally recognized as the market-share leader in public cloud?",opts:["AWS","A local ISP","A single university","A print shop"],a:0,expl:"AWS has historically held the largest public-cloud market share, followed by Azure and Google Cloud."},
+    {q:"An 'availability zone' within a region is…",opts:["A billing plan","One or more isolated data centers, used for resilience","A programming language","A user account"],a:1,expl:"Availability zones are isolated locations within a region so failures in one don't take down the others."},
+    {q:"A 'Service Level Agreement' (SLA) from a provider defines…",opts:["The office dress code","Guaranteed uptime and performance commitments","The color of the logo","How to write code"],a:1,expl:"An SLA specifies the uptime/performance the provider guarantees and remedies if it's not met."},
+    {q:"Besides AWS, Azure, and GCP, another notable cloud provider is…",opts:["Oracle Cloud or IBM Cloud","Microsoft Paint","A text editor","A calculator"],a:0,expl:"Oracle Cloud, IBM Cloud, and Alibaba Cloud are additional significant providers in the market."},
+    {q:"A key factor when choosing a cloud provider is…",opts:["Available services, pricing, regions, and ecosystem fit","The provider's office wall color","How old the CEO is","The font on their website"],a:0,expl:"Teams weigh service breadth, cost, regional coverage, compliance, and how well it fits their existing tools."}
+  ]},
+  {name:"AWS Introduction",icon:"🟧",qs:[
+    {q:"What does AWS stand for?",opts:["Advanced Web Systems","Amazon Web Services","Automated Windows Server","Amazon Wireless Solutions"],a:1,expl:"AWS = Amazon Web Services, Amazon's public cloud platform launched in 2006."},
+    {q:"AWS is best described as…",opts:["A single application","A broad suite of on-demand cloud services","A web browser","An operating system"],a:1,expl:"AWS offers a very wide catalog spanning compute, storage, networking, databases, AI, and more."},
+    {q:"An AWS 'Availability Zone' is…",opts:["A billing plan","One or more isolated data centers within a region","A programming language","A support ticket"],a:1,expl:"Availability Zones are isolated data-center groups within a region, used for fault-tolerant apps."},
+    {q:"Amazon S3 is primarily used for…",opts:["Running virtual machines","Object storage of files and data","Sending emails","Managing DNS only"],a:1,expl:"Amazon S3 (Simple Storage Service) is AWS's scalable object storage for files, backups, and static assets."},
+    {q:"The AWS pay model is generally…",opts:["Fixed yearly regardless of use","Pay-as-you-go based on consumption","Free with no limits","One-time purchase"],a:1,expl:"AWS bills on a pay-as-you-go basis for the compute, storage, and services you use."},
+    {q:"The AWS free tier is designed to…",opts:["Charge you double","Let new users try many services free within limits","Delete your account","Block all access"],a:1,expl:"The AWS Free Tier offers limited free usage of many services so newcomers can learn and experiment."},
+    {q:"AWS IAM is used for…",opts:["Editing images","Managing users, permissions, and access to AWS resources","Cooling servers","Writing blog posts"],a:1,expl:"IAM (Identity and Access Management) controls who can access which AWS resources and what they can do."},
+    {q:"An AWS 'region' is chosen partly based on…",opts:["Proximity to users, cost, and compliance","The weather that day","The user's favorite color","Random selection only"],a:0,expl:"Region choice affects latency, price, available services, and data-residency compliance."},
+    {q:"Amazon CloudWatch is primarily a service for…",opts:["Monitoring and logging AWS resources","Selling watches","Editing videos","Booking flights"],a:0,expl:"CloudWatch collects metrics, logs, and alarms so you can monitor the health of your AWS resources."},
+    {q:"Amazon VPC lets you…",opts:["Create an isolated private network within AWS","Print documents","Design logos","Send text messages"],a:0,expl:"A Virtual Private Cloud (VPC) is your logically isolated network in AWS where you launch resources securely."}
+  ]},
+  {name:"AWS — EC2 & Core Services",icon:"🖥️",qs:[
+    {q:"What is Amazon EC2?",opts:["A storage bucket service","A service providing resizable virtual servers (compute)","A billing dashboard","A DNS service"],a:1,expl:"EC2 (Elastic Compute Cloud) provides resizable virtual machines you can launch on demand."},
+    {q:"An EC2 'instance' is…",opts:["A physical building","A virtual server you run in the AWS cloud","A support agent","A pricing tier"],a:1,expl:"An instance is a virtual server on EC2 with a chosen CPU, memory, and OS."},
+    {q:"Which AWS service is a managed relational database?",opts:["Amazon RDS","Amazon S3","Amazon EC2","Amazon Route 53"],a:0,expl:"Amazon RDS runs managed relational databases like MySQL, PostgreSQL, and others."},
+    {q:"Amazon Route 53 is AWS's service for…",opts:["Object storage","DNS and domain routing","Virtual machines","Machine learning"],a:1,expl:"Route 53 is AWS's scalable DNS and domain-registration service."},
+    {q:"AWS Lambda lets you…",opts:["Rent a full physical server","Run code without provisioning or managing servers (serverless)","Store objects only","Only send notifications"],a:1,expl:"Lambda is AWS's serverless compute: upload code and it runs on demand without managing servers."},
+    {q:"An EC2 'AMI' (Amazon Machine Image) is…",opts:["A template with the OS and software to launch instances","A billing report","A network cable","A password"],a:0,expl:"An AMI is a preconfigured template (OS + software) used to launch new EC2 instances."},
+    {q:"EC2 Auto Scaling helps by…",opts:["Automatically adjusting the number of instances to match demand","Deleting your data","Turning off the internet","Slowing your app"],a:0,expl:"Auto Scaling adds or removes EC2 instances automatically so capacity matches the current load."},
+    {q:"An Elastic Load Balancer (ELB) is used to…",opts:["Distribute incoming traffic across multiple instances","Store files","Register domains","Edit videos"],a:0,expl:"An ELB spreads traffic across healthy instances to improve availability and fault tolerance."},
+    {q:"Amazon EBS provides…",opts:["Block storage volumes attached to EC2 instances","Email sending","DNS routing","Serverless functions"],a:0,expl:"Elastic Block Store (EBS) gives persistent block-level storage volumes for EC2 instances."},
+    {q:"An EC2 Security Group acts as…",opts:["A virtual firewall controlling inbound/outbound traffic","A billing plan","A backup schedule","A user's password"],a:0,expl:"A security group is a virtual firewall that controls the traffic allowed to and from an instance."}
+  ]},
+  {name:"Azure Introduction & Architecture",icon:"🟦",qs:[
+    {q:"Microsoft Azure is…",opts:["A single desktop app","Microsoft's public cloud computing platform","A version of Windows for phones","An email client"],a:1,expl:"Azure is Microsoft's public cloud platform offering compute, storage, networking, and managed services."},
+    {q:"An Azure 'Region' is…",opts:["A support plan","A geographic area containing one or more data centers","A type of VM size","A billing currency"],a:1,expl:"An Azure region is a geographic set of data centers within a latency-defined perimeter."},
+    {q:"In Azure, a 'Resource Group' is…",opts:["A billing invoice","A logical container that holds related Azure resources","A physical server rack","A network cable"],a:1,expl:"A Resource Group logically groups related resources for management and lifecycle control."},
+    {q:"Azure 'Availability Zones' help with…",opts:["Cheaper billing only","High availability by isolating failures within a region","Faster typing","Removing the need for regions"],a:1,expl:"Availability Zones are physically separate locations within a region that improve resilience."},
+    {q:"An Azure Subscription is used to…",opts:["Log in to Windows","Group and manage billing and access for Azure resources","Install Office","Reset a password"],a:1,expl:"A subscription is a billing and access-management boundary that contains your Azure resources."},
+    {q:"The Azure Portal is…",opts:["A web-based console to manage Azure resources","A physical door","A type of VM","A programming language"],a:0,expl:"The Azure Portal is the browser-based interface for creating and managing Azure resources."},
+    {q:"Azure Resource Manager (ARM) is responsible for…",opts:["Deploying and managing resources as a group via templates","Cooling servers","Editing photos","Sending SMS"],a:0,expl:"ARM is the deployment/management layer that lets you create, update, and delete resources, often via templates."},
+    {q:"A 'Region Pair' in Azure provides…",opts:["Two regions in the same geography for disaster recovery","Two logos","Two passwords","Two invoices"],a:0,expl:"Azure pairs regions within a geography so data and services can fail over for resilience."},
+    {q:"Azure 'Management Groups' help you…",opts:["Organize and govern multiple subscriptions together","Play games","Edit spreadsheets only","Draw pictures"],a:0,expl:"Management Groups let you apply policy and access governance across many subscriptions at once."},
+    {q:"An Azure geography is…",opts:["A discrete market/area (often a country) containing regions, for compliance & residency","A single server","A billing tier","A VM image"],a:0,expl:"A geography groups regions to meet data-residency and compliance boundaries, usually aligned to a country/area."}
+  ]},
+  {name:"Azure Services",icon:"🧰",qs:[
+    {q:"Azure Virtual Machines provide…",opts:["Managed DNS","On-demand, scalable compute (virtual servers)","Only object storage","Email hosting"],a:1,expl:"Azure Virtual Machines are Azure's IaaS compute offering, comparable to AWS EC2."},
+    {q:"Azure Blob Storage is used for…",opts:["Running virtual machines","Storing large amounts of unstructured object data","Managing user passwords","Compiling code"],a:1,expl:"Azure Blob Storage holds unstructured object data (files, images, backups), comparable to AWS S3."},
+    {q:"Azure Functions is Microsoft's…",opts:["Relational database","Serverless compute service","Networking firewall","Desktop OS"],a:1,expl:"Azure Functions is Azure's serverless compute, running event-driven code — like AWS Lambda."},
+    {q:"Azure SQL Database is a…",opts:["Serverless image editor","Managed relational database service","Physical hard drive","VPN client"],a:1,expl:"Azure SQL Database is a fully managed relational database service, comparable to AWS RDS."},
+    {q:"Azure Active Directory (Entra ID) mainly handles…",opts:["Video editing","Identity and access management","3D rendering","Weather data"],a:1,expl:"Azure AD / Microsoft Entra ID manages identities, sign-in, and access control."},
+    {q:"Azure App Service is designed to…",opts:["Host web apps and APIs without managing servers (PaaS)","Cool the data center","Register domains only","Edit videos"],a:0,expl:"App Service is a PaaS offering for hosting web applications, REST APIs, and mobile back ends."},
+    {q:"Azure Cosmos DB is a…",opts:["Globally distributed NoSQL database","A physical router","A photo editor","A spreadsheet app"],a:0,expl:"Cosmos DB is Azure's globally distributed, multi-model NoSQL database with low-latency access."},
+    {q:"Azure Virtual Network (VNet) provides…",opts:["An isolated private network for Azure resources","Free coffee","A word processor","A gaming console"],a:0,expl:"A VNet is your private, isolated network in Azure — analogous to AWS VPC."},
+    {q:"Azure Kubernetes Service (AKS) is used to…",opts:["Run and manage containerized applications","Book flights","Design posters","Send faxes"],a:0,expl:"AKS is Azure's managed Kubernetes for deploying, scaling, and operating containers."},
+    {q:"Azure Monitor is mainly for…",opts:["Collecting metrics/logs to observe app and infrastructure health","Selling monitors","Editing music","Managing payroll"],a:0,expl:"Azure Monitor gathers telemetry (metrics, logs, alerts) to track performance and health — like AWS CloudWatch."}
+  ]},
+  {name:"AWS vs Azure — Head to Head",icon:"⚔️",qs:[
+    {q:"AWS EC2 and Azure Virtual Machines both provide…",opts:["Object storage","On-demand virtual servers (IaaS compute)","DNS routing","Email delivery"],a:1,expl:"Both are the flagship IaaS compute services — resizable virtual machines on demand."},
+    {q:"Which pair are equivalent OBJECT storage services?",opts:["AWS S3 and Azure Blob Storage","AWS EC2 and Azure SQL","AWS RDS and Azure VMs","AWS Lambda and Azure AD"],a:0,expl:"AWS S3 and Azure Blob Storage are the matching object-storage services."},
+    {q:"Which pair are the two providers' SERVERLESS compute services?",opts:["AWS Lambda and Azure Functions","AWS S3 and Azure Blob","AWS EC2 and Azure VMs","AWS RDS and Azure SQL"],a:0,expl:"AWS Lambda and Azure Functions both run event-driven code without server management."},
+    {q:"For managed relational databases, the equivalents are…",opts:["AWS RDS and Azure SQL Database","AWS S3 and Azure Blob","AWS Route 53 and Azure DNS","AWS Lambda and Azure AD"],a:0,expl:"AWS RDS and Azure SQL Database both offer managed relational database hosting."},
+    {q:"A common reason to choose Azure over AWS is…",opts:["It cannot scale","Tight integration with Microsoft products (Windows, Office, Active Directory)","It has no data centers","It is not a cloud"],a:1,expl:"Azure appeals to Microsoft-centric organizations; AWS is noted for its broad, mature service catalog."},
+    {q:"Which pair provides the isolated virtual NETWORK on each platform?",opts:["AWS VPC and Azure VNet","AWS S3 and Azure Blob","AWS EC2 and Azure Functions","AWS RDS and Azure AD"],a:0,expl:"AWS VPC and Azure Virtual Network (VNet) both give you a private, isolated network in the cloud."},
+    {q:"Which pair are the managed KUBERNETES / container services?",opts:["AWS EKS and Azure AKS","AWS S3 and Azure SQL","AWS Route 53 and Azure DNS","AWS RDS and Azure Blob"],a:0,expl:"AWS EKS and Azure AKS are the two providers' managed Kubernetes services."},
+    {q:"For identity and access management, the counterparts are…",opts:["AWS IAM and Azure Active Directory (Entra ID)","AWS S3 and Azure Blob","AWS EC2 and Azure VMs","AWS Lambda and Azure Functions"],a:0,expl:"AWS IAM and Azure AD (Entra ID) handle identity, permissions, and access control on each platform."},
+    {q:"Which pair are the monitoring/observability services?",opts:["AWS CloudWatch and Azure Monitor","AWS S3 and Azure Blob","AWS EC2 and Azure AKS","AWS RDS and Azure SQL"],a:0,expl:"AWS CloudWatch and Azure Monitor both collect metrics and logs to observe resource health."},
+    {q:"A fair general takeaway comparing AWS and Azure is…",opts:["Both are leading clouds; the best choice depends on needs, existing tools, and budget","Azure has no services","AWS is not a real cloud","Neither can scale"],a:0,expl:"Both are top-tier providers with overlapping services; selection depends on ecosystem fit, pricing, and requirements."}
+  ]}
+];
+
+const BASE=100, PENALTY=40, STREAK_STEP=20;
+const bestScores = new Array(LEVELS.length).fill(null);
+let cur = null;
+
+const $ = id=>document.getElementById(id);
+const screens={select:$('screen-select'),quiz:$('screen-quiz'),lvlresult:$('screen-lvlresult'),final:$('screen-final')};
+function show(name){for(const k in screens)screens[k].style.display=(k===name)?'':'none';}
+
+function grandTotal(){return bestScores.reduce((s,v)=>s+(v?v.xp:0),0);}
+function clearedCount(){return bestScores.filter(v=>v!==null).length;}
+
+function renderSelect(){
+  $('grandTotal').textContent=grandTotal();
+  $('clearedCount').textContent=clearedCount();
+  const grid=$('levelGrid');grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const done=bestScores[i]!==null;
+    const b=document.createElement('button');
+    b.className='lvl'+(done?' done':'');
+    b.innerHTML=`
+      <div class="lv-top">
+        <span class="lv-num">Level ${String(i+1).padStart(2,'0')}</span>
+        <span class="lv-check">${lv.icon}${done?' ✓':''}</span>
+      </div>
+      <div class="lv-name">${lv.name}</div>
+      <div class="lv-meta">${lv.qs.length} questions</div>
+      ${done?`<div class="lv-best">Best: ${bestScores[i].xp} XP · ${bestScores[i].correct}/${lv.qs.length}</div>`:''}`;
+    b.onclick=()=>startLevel(i);
+    grid.appendChild(b);
+  });
+  show('select');
+  $('pathLabel').textContent='~/cloud-quest — select level';
+}
+
+function startLevel(idx){
+  cur={idx,i:0,xp:0,streak:0,best:0,correct:0,wrong:0,locked:false};
+  const lv=LEVELS[idx];
+  $('lvlName').textContent=lv.name;
+  $('qTotal').textContent=lv.qs.length;
+  $('pathLabel').textContent=`~/cloud-quest — level ${idx+1}`;
+  show('quiz');renderQ();
+}
+
+function renderQ(){
+  const lv=LEVELS[cur.idx], item=lv.qs[cur.i];
+  cur.locked=false;
+  $('qNow').textContent=cur.i+1;
+  $('qCat').textContent=lv.name;
+  $('qText').innerHTML=item.q;
+  $('xpVal').textContent=cur.xp;
+  $('streakVal').textContent=cur.streak;
+  $('progFill').style.width=(cur.i/lv.qs.length*100)+'%';
+  const box=$('qOpts');box.innerHTML='';
+  const keys=['A','B','C','D'];
+  item.opts.forEach((t,idx)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="key">${keys[idx]}</span><span>${t}</span>`;
+    b.onclick=()=>answer(idx,b);
+    box.appendChild(b);
+  });
+  $('fb').className='feedback';
+  $('nextWrap').className='next-wrap';
+}
+
+function answer(idx,btn){
+  if(cur.locked)return;cur.locked=true;
+  const lv=LEVELS[cur.idx], item=lv.qs[cur.i];
+  const correct=idx===item.a;
+  [...$('qOpts').children].forEach(b=>b.disabled=true);
+  $('qOpts').children[item.a].classList.add('correct');
+  if(!correct)btn.classList.add('wrong');
+  let delta;
+  if(correct){
+    cur.correct++;
+    const bonus=cur.streak*STREAK_STEP;
+    delta=BASE+bonus;cur.xp+=delta;cur.streak++;
+    cur.best=Math.max(cur.best,cur.streak);
+    fb(true,delta,bonus,item.expl);toast('good',`+${delta} XP`);
+  }else{
+    cur.wrong++;delta=-PENALTY;cur.xp=Math.max(0,cur.xp+delta);cur.streak=0;
+    fb(false,delta,0,item.expl);toast('bad',`${delta} XP`);
+  }
+  $('xpVal').textContent=cur.xp;
+  $('streakVal').textContent=cur.streak;
+  $('progFill').style.width=((cur.i+1)/lv.qs.length*100)+'%';
+}
+
+function fb(good,delta,bonus,expl){
+  const el=$('fb');
+  el.className='feedback show '+(good?'good':'bad');
+  $('fbVerdict').textContent=good?'Correct!':'Not quite.';
+  let pts=good?`+${delta} XP`:`${delta} XP`;
+  if(good&&bonus>0)pts+=` (+${bonus} streak)`;
+  $('fbPts').textContent=pts;$('fbExpl').textContent=expl;
+  $('nextWrap').className='next-wrap show';
+  $('nextBtn').textContent=(cur.i===LEVELS[cur.idx].qs.length-1)?'Finish level →':'Next →';
+}
+
+function nextQ(){
+  if(cur.i===LEVELS[cur.idx].qs.length-1){finishLevel();return;}
+  cur.i++;renderQ();
+}
+
+function finishLevel(){
+  const lv=LEVELS[cur.idx];
+  const prev=bestScores[cur.idx];
+  if(!prev || cur.xp>prev.xp) bestScores[cur.idx]={xp:cur.xp,correct:cur.correct,wrong:cur.wrong,best:cur.best};
+  const pct=cur.correct/lv.qs.length;
+  let title,medal;
+  if(pct===1){title='Flawless!';medal='👑';}
+  else if(pct>=.8){title='Excellent';medal='🏆';}
+  else if(pct>=.6){title='Solid work';medal='🥈';}
+  else if(pct>=.4){title='Getting there';medal='🥉';}
+  else {title='Keep practicing';medal='☁️';}
+  $('medal').textContent=medal;$('rankTitle').textContent=title;
+  $('lvlEarned').textContent=cur.xp;
+  $('sCorrect').textContent=cur.correct;$('sWrong').textContent=cur.wrong;$('sBest').textContent=cur.best;
+  $('runningTotal').textContent=grandTotal();
+  const allDone=clearedCount()===LEVELS.length;
+  $('continueBtn').textContent=allDone?'See final scorecard →':'Choose next level →';
+  $('continueBtn').onclick=allDone?renderFinal:renderSelect;
+  show('lvlresult');
+  $('pathLabel').textContent=`~/cloud-quest — level ${cur.idx+1} ✓`;
+}
+
+function renderFinal(){
+  const total=grandTotal();
+  $('grandFinal').textContent=total;
+  const cleared=clearedCount();
+  const allMax=LEVELS.reduce((sum,lv)=>{let m=0;for(let k=0;k<lv.qs.length;k++)m+=BASE+k*STREAK_STEP;return sum+m;},0);
+  const ratio=cleared===LEVELS.length? total/allMax : 0;
+  let title,medal;
+  if(cleared<LEVELS.length){title='In Progress';medal='⏳';}
+  else if(ratio>=.9){title='Cloud Architect';medal='👑';}
+  else if(ratio>=.7){title='Solutions Engineer';medal='🏆';}
+  else if(ratio>=.5){title='Cloud Practitioner';medal='🥈';}
+  else{title='Cloud Rookie';medal='🥉';}
+  $('finalMedal').textContent=medal;$('finalTitle').textContent=title;
+  const bd=$('breakdown');bd.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const s=bestScores[i];
+    const row=document.createElement('div');
+    row.className='brow'+(s?'':' pending');
+    row.innerHTML=`<span class="bname">${lv.icon} ${lv.name}</span><span class="bnum">${s?`${s.correct}/${lv.qs.length}`:'—'}</span><span class="bscore">${s?`${s.xp} XP`:'not played'}</span>`;
+    bd.appendChild(row);
+  });
+  $('finalMeta').innerHTML=`Cleared <b>${cleared}/${LEVELS.length}</b> levels · Grand total <b>${total} XP</b>`;
+  show('final');
+  $('pathLabel').textContent='~/cloud-quest — final scorecard';
+}
+
+let tt;
+function toast(kind,text){
+  const t=$('toast');t.className='toast '+kind;t.textContent=text;
+  requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1200);
+}
+
+document.addEventListener('keydown',e=>{
+  if(screens.quiz.style.display==='none')return;
+  const k=e.key.toLowerCase(),map={a:0,b:1,c:2,d:3};
+  if(k in map && !cur.locked){const b=$('qOpts').children[map[k]];if(b)answer(map[k],b);}
+  if((e.key==='Enter'||e.key===' ')&&cur.locked){e.preventDefault();nextQ();}
+});
+
+$('nextBtn').onclick=nextQ;
+$('retryBtn').onclick=()=>startLevel(cur.idx);
+$('viewFinalBtn').onclick=renderFinal;
+$('backSelectBtn').onclick=renderSelect;
+function resetAll(){bestScores.fill(null);renderSelect();}
+$('resetAllBtn').onclick=resetAll;
+$('resetAllBtn2').onclick=resetAll;
+
+renderSelect();
+</script>
+</body>
+</html>
